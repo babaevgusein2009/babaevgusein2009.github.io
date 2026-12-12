@@ -799,7 +799,7 @@
     ctx.fillStyle = '#1e293b';
     roundRect(-25, -8, 16, 16, 2);
     ctx.fill();
-    ctx.fillStyle = '#86efac';
+    ctx.fillStyle = '#059669';
     ctx.fillRect(-23, -6, 12, 2);
     ctx.fillStyle = '#cbd5e1';
     roundRect(-4, -7, 10, 14, 3);
@@ -829,28 +829,40 @@
   function draw(now) {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-    // Mat
-    ctx.fillStyle = '#ffffff';
+    // Test mat: white drafting surface with a faint blueprint grid
+    ctx.fillStyle = '#fdfdfb';
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#f1f4f8';
+    ctx.strokeStyle = 'rgba(15, 41, 74, 0.08)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 40; x < W; x += 40) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
     for (let y = 40; y < H; y += 40) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
     ctx.stroke();
 
+    // Navy registration marks in the corners
+    ctx.strokeStyle = '#0f294a';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    [[14, 14, 1, 1], [W - 14, 14, -1, 1], [14, H - 14, 1, -1], [W - 14, H - 14, -1, -1]].forEach(function (c) {
+      ctx.moveTo(c[0], c[1] + 20 * c[3]);
+      ctx.lineTo(c[0], c[1]);
+      ctx.lineTo(c[0] + 20 * c[2], c[1]);
+    });
+    ctx.stroke();
+
     // Track and intersection
-    ctx.strokeStyle = '#111827';
+    ctx.strokeStyle = '#151a22';
     ctx.lineWidth = LINE_HALF * 2;
     ctx.lineJoin = 'round';
     ctx.stroke(trackPath);
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = '#151a22';
     roundRect(CX - PATCH, CY - PATCH, PATCH * 2, PATCH * 2, 4);
     ctx.fill();
 
     // Sensor trail
     if (trail.length > 1) {
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.7)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(trail[0].x, trail[0].y);

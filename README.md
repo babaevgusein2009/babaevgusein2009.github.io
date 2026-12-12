@@ -5,8 +5,30 @@ Personal portfolio of **Huseyn Babayev**, an Electrical Engineering student at A
 
 **Live site:** [https://babaevgusein2009.github.io](https://babaevgusein2009.github.io)
 
-The site is hand-written HTML, CSS, and JavaScript with no frameworks, build step, or external
-dependencies. GitHub Pages serves the files as they are.
+The site is hand-written HTML, CSS, and JavaScript with no frameworks or build step. GitHub Pages
+serves the files as they are. The only external resources are Google Fonts (Space Grotesk, Plus Jakarta Sans, IBM Plex Mono)
+and the YouTube embeds.
+
+---
+
+## Design: Swiss hardware / technical blueprint
+
+Every page shares a light, drafting-table look defined by tokens at the top of `css/style.css`:
+
+| Role | Colour |
+| --- | --- |
+| Drafting-paper background | `#f6f7f2` (with a faint slate graph-paper grid) |
+| Equipment panels | `#ffffff`, 1px `#cbd5e1` technical borders, chamfered corners |
+| Headings and structure | Prussian / blueprint navy `#0f294a` |
+| Active signals, logic 1, buttons, LEDs | international safety orange `#ea580c` (`#c2410c` for orange text, for contrast) |
+| Verified / online status | emerald lab green `#059669` |
+
+- **Panels**: cards and instrument panels have 1px borders with chamfered corners. The border is
+  drawn as a clipped layer, so the diagonal edges stay crisp.
+- **Typography**: Space Grotesk for headings, Plus Jakarta Sans for body text, and IBM Plex Mono for
+  the navbar mark (`HB // EE-LAB`), badges, node numbers, truth tables, buttons, and readouts.
+- **Browser tab**: a custom SVG favicon (`images/favicon.svg`, an orange oscilloscope sine wave
+  running into a connector node on a navy rounded square) and a distinct title for each page.
 
 ---
 
@@ -34,6 +56,7 @@ babaevgusein2009.github.io/
 ├── js/
 │   └── script.js     # One script: shared nav/footer code, then self-contained page modules
 ├── images/
+│   ├── favicon.svg   # Oscilloscope-wave tab icon (also used as the navbar logo)
 │   ├── profile.jpeg  # Home page portrait
 │   ├── project1.jpeg # Hardware Logic Gates
 │   ├── project2.jpeg # Hour of Code
@@ -43,7 +66,7 @@ babaevgusein2009.github.io/
 
 ### How the CSS and JS are organized
 
-- **`css/style.css`** starts with design tokens (`:root` colours, radii, shadows, spacing), followed by
+- **`css/style.css`** starts with design tokens (`:root` blueprint colours, fonts, radii, chamfer size), followed by
   base styles, navigation, buttons, footer, and then clearly labelled sections for the Home, About,
   and Projects pages. Each section ends with its own responsive and `prefers-reduced-motion` rules.
 - **`js/script.js`** is a set of independent IIFE modules. Each page module checks for its own root
@@ -107,7 +130,8 @@ babaevgusein2009.github.io/
 
 - **HTML5**: semantic markup, inline SVG, `<canvas>`, responsive `<iframe>` embeds
 - **CSS3**: custom properties, Grid, Flexbox, `aspect-ratio`, `clamp()`, keyframe animations,
-  `backdrop-filter`, media queries
+  `backdrop-filter`, `clip-path` chamfers, layered gradient backgrounds, media queries
+- **Fonts**: Space Grotesk, Plus Jakarta Sans, and IBM Plex Mono (Google Fonts)
 - **JavaScript (ES6, no libraries)**: DOM APIs, Canvas 2D, SVG manipulation, Web Audio API,
   IntersectionObserver, `requestAnimationFrame`
 - **Hosting**: GitHub Pages
@@ -128,7 +152,7 @@ python -m http.server 8000
 
 ## Customizing
 
-- **Colours and spacing**: edit the variables in `:root` at the top of `css/style.css`.
+- **Colours, fonts, and spacing**: edit the variables in `:root` at the top of `css/style.css`.
 - **About-page maze**: edit the `MAP` rows in the Rover Grid Challenge module of `js/script.js`
   (`.` open, `#` chip, `S` start, `A`–`D` resume nodes).
 - **Line-follower tuning**: adjust `KP`, `KD`, and `BASE` in the EV3 module of `js/script.js`.

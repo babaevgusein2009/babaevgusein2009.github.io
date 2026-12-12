@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Blueprint-navy rounded square -->
+  <rect width="64" height="64" rx="12" fill="#0f294a"/>
+  <!-- Oscilloscope graticule -->
+  <path d="M8 32h48M32 10v44" stroke="#2b4b74" stroke-width="1.5"/>
+  <!-- Sine trace running into a connector node -->
+  <path d="M8 32c5-16 11-16 15 0s10 16 15 0" fill="none" stroke="#ea580c" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M38 32h7" stroke="#ea580c" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="51" cy="32" r="5.5" fill="#0f294a" stroke="#ea580c" stroke-width="4"/>
+</svg>
