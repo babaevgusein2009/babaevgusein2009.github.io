@@ -350,3 +350,605 @@
 
   reset();
 })();
+
+/* ==========================================================
+   Projects page — scroll-reveal animations
+   ========================================================== */
+(function () {
+  'use strict';
+
+  const items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-visible'); });
+    return;
+  }
+
+  // Stagger siblings (e.g. photo then video) slightly.
+  items.forEach(function (el) {
+    const siblings = Array.prototype.filter.call(el.parentElement.children, function (c) {
+      return c.classList.contains('reveal');
+    });
+    el.style.transitionDelay = siblings.indexOf(el) * 90 + 'ms';
+  });
+
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  items.forEach(function (el) { observer.observe(el); });
+})();
+
+/* ==========================================================
+   Projects page — NOT & XOR Logic Gate Simulator
+   ========================================================== */
+(function () {
+  'use strict';
+
+  const lab = document.getElementById('gate-lab');
+  if (!lab) return;
+
+  const NOTE_NOT_XOR = 'I built the <strong>NOT gate</strong> in Team 48\'s hardware lab. ' +
+    '<strong>XOR</strong> is added here to compare single-input inversion with exclusive-OR logic.';
+
+  const GATES = {
+    not: {
+      name: 'NOT',
+      inputs: ['a'],
+      evaluate: function (s) { return 1 - s.a; },
+      expr: 'Y = <span class="overline">A</span>',
+      rule: 'The output is the opposite of the input.',
+      note: NOTE_NOT_XOR
+    },
+    or: {
+      name: 'OR',
+      inputs: ['a', 'b'],
+      evaluate: function (s) { return s.a | s.b; },
+      expr: 'Y = A + B',
+      rule: 'The output is 1 when at least one input is 1.',
+      note: 'Team 48 also constructed the <strong>OR gate</strong> in our hardware lab. ' +
+        'Unlike XOR, OR stays at 1 when both inputs are 1.'
+    },
+    xor: {
+      name: 'XOR',
+      inputs: ['a', 'b'],
+      evaluate: function (s) { return s.a ^ s.b; },
+      expr: 'Y = A ⊕ B',
+      rule: 'The output is 1 when exactly one input is 1.',
+      note: NOTE_NOT_XOR
+    }
+  };
+
+  const tabs = lab.querySelectorAll('.gate-tab');
+  const panel = document.getElementById('gate-panel');
+  const inputA = document.getElementById('gate-a');
+  const inputB = document.getElementById('gate-b');
+  const wrapB = document.getElementById('gate-b-wrap');
+  const hintB = document.getElementById('gate-b-hint');
+  const valueA = document.getElementById('gate-a-value');
+  const valueB = document.getElementById('gate-b-value');
+  const output = document.getElementById('gate-output');
+  const valueY = document.getElementById('gate-y');
+  const exprEl = document.getElementById('gate-expr');
+  const ruleEl = document.getElementById('gate-rule');
+  const noteEl = document.getElementById('gate-note');
+  const truthTitle = document.getElementById('gate-truth-title');
+  const truthHead = document.getElementById('gate-truth-head');
+  const truthBody = document.getElementById('gate-truth-body');
+  const diagrams = {};
+  lab.querySelectorAll('[data-diagram]').forEach(function (el) { diagrams[el.dataset.diagram] = el; });
+
+  let current = 'not';
+
+  function readInputs() {
+    return { a: inputA.checked ? 1 : 0, b: inputB.checked ? 1 : 0 };
+  }
+
+  function keyFor(gate, s) {
+    return gate.inputs.map(function (k) { return s[k]; }).join('');
+  }
+
+  function buildTruthTable() {
+    const gate = GATES[current];
+    const n = gate.inputs.length;
+
+    truthTitle.textContent = 'Truth table · ' + gate.name;
+    truthHead.innerHTML = '<tr>' + gate.inputs.concat('y').map(function (k) {
+      return '<th scope="col">' + k.toUpperCase() + '</th>';
+    }).join('') + '</tr>';
+
+    truthBody.innerHTML = '';
+    for (let row = 0; row < (1 << n); row++) {
+      const s = {};
+      gate.inputs.forEach(function (k, i) { s[k] = (row >> (n - 1 - i)) & 1; });
+      const tr = document.createElement('tr');
+      tr.dataset.key = keyFor(gate, s);
+      tr.innerHTML = gate.inputs.map(function (k) { return '<td>' + s[k] + '</td>'; }).join('') +
+        '<td>' + gate.evaluate(s) + '</td>';
+      truthBody.appendChild(tr);
+    }
+  }
+
+  function render() {
+    const gate = GATES[current];
+    const s = readInputs();
+    const y = gate.evaluate(s);
+    const usesB = gate.inputs.indexOf('b') !== -1;
+
+    valueA.textContent = s.a;
+    valueB.textContent = usesB ? s.b : '—';
+    valueY.textContent = y;
+    output.classList.toggle('is-high', y === 1);
+
+    // Wires and nodes: blue with a glow at 1, muted grey at 0.
+    diagrams[current].querySelectorAll('[data-sig]').forEach(function (group) {
+      const v = group.dataset.sig === 'y' ? y : s[group.dataset.sig];
+      group.classList.toggle('is-high', v === 1);
+      const label = group.querySelector('.gv');
+      if (label) label.textContent = v;
+    });
+
+    const key = keyFor(gate, s);
+    truthBody.querySelectorAll('tr').forEach(function (tr) {
+      const active = tr.dataset.key === key;
+      tr.classList.toggle('is-current', active);
+      if (active) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
+    });
+  }
+
+  function selectGate(name, moveFocus) {
+    current = name;
+    const gate = GATES[name];
+    const usesB = gate.inputs.indexOf('b') !== -1;
+
+    tabs.forEach(function (tab) {
+      const selected = tab.dataset.gate === name;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected) {
+        panel.setAttribute('aria-labelledby', tab.id);
+        if (moveFocus) tab.focus();
+      }
+    });
+
+    inputB.disabled = !usesB;
+    wrapB.classList.toggle('is-disabled', !usesB);
+    hintB.hidden = usesB;
+
+    Object.keys(diagrams).forEach(function (k) { diagrams[k].hidden = k !== name; });
+    exprEl.innerHTML = gate.expr;
+    ruleEl.textContent = gate.rule;
+    // Only rewrite the note when it changes, so screen readers don't re-announce it.
+    if (noteEl.innerHTML.replace(/\s+/g, ' ').trim() !== gate.note) noteEl.innerHTML = gate.note;
+
+    buildTruthTable();
+    render();
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectGate(tab.dataset.gate, false); });
+
+    // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+    tab.addEventListener('keydown', function (e) {
+      let next = null;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = tabs.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      selectGate(tabs[next].dataset.gate, true);
+    });
+  });
+
+  inputA.addEventListener('change', render);
+  inputB.addEventListener('change', render);
+
+  selectGate('not', false);
+})();
+
+/* ==========================================================
+   Projects page — EV3 Line-Follower Canvas Simulation
+   ========================================================== */
+(function () {
+  'use strict';
+
+  const canvas = document.getElementById('ev3-canvas');
+  if (!canvas) return;
+
+  /* ---------- Simulation core (no DOM access) ---------- */
+  const W = 760;                      // logical canvas size
+  const H = 420;
+  const CX = 380;                     // track centre
+  const CY = 210;
+  const TRACK_A = 310;                // lemniscate size
+  const TRACK_SY = 1.45;              // vertical stretch
+  const N = 900;                      // track sample points
+  const LINE_HALF = 10;               // half the line width (px)
+  const PATCH = 34;                   // half-size of the wide black intersection
+  const SPOT = 8;                     // sensor spot radius: softens the edge reading
+  const SENSOR_AHEAD = 28;            // sensor distance in front of the axle
+  const AXLE = 36;                    // distance between wheels
+  const VMAX = 200;                   // px/s at 100% motor power
+  const BASE = 42;                    // base motor power %
+  const KP = 0.6;
+  const KD = 0.012;
+  const D_FILTER = 0.3;               // low-pass on the derivative term
+  const CTRL_DT = 0.01;               // controller runs at 100 Hz
+  const STEP_DT = 1 / 240;            // physics step
+  const TARGET = 50;                  // edge brightness set point
+
+  const PX = new Float32Array(N);
+  const PY = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const t = (2 * Math.PI * i) / N;
+    const s = Math.sin(t);
+    const c = Math.cos(t);
+    const d = 1 + s * s;
+    PX[i] = CX + (TRACK_A * c) / d;
+    PY[i] = CY + (TRACK_SY * TRACK_A * s * c) / d;
+  }
+
+  function distToLine(x, y) {
+    let best = Infinity;
+    for (let i = 0; i < N; i++) {
+      const dx = PX[i] - x;
+      const dy = PY[i] - y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < best) best = d2;
+    }
+    return Math.sqrt(best);
+  }
+
+  // Reflected light: ~4 on black, ~96 on white, smooth across the line edge.
+  function brightness(x, y) {
+    if (Math.abs(x - CX) < PATCH && Math.abs(y - CY) < PATCH) return 4;
+    let u = (distToLine(x, y) - (LINE_HALF - SPOT)) / (2 * SPOT);
+    u = Math.max(0, Math.min(1, u));
+    u = u * u * (3 - 2 * u);
+    return 4 + 92 * u;
+  }
+
+  function clampPower(p) { return Math.max(-100, Math.min(100, p)); }
+
+  function createRobot() {
+    const i0 = Math.floor(N / 8);
+    let tx = PX[i0 + 1] - PX[i0];
+    let ty = PY[i0 + 1] - PY[i0];
+    const len = Math.hypot(tx, ty);
+    tx /= len;
+    ty /= len;
+    // Put the sensor on the right-hand edge of the line, facing along the track.
+    const sx = PX[i0] - LINE_HALF * ty;
+    const sy = PY[i0] + LINE_HALF * tx;
+    return {
+      x: sx - SENSOR_AHEAD * tx,
+      y: sy - SENSOR_AHEAD * ty,
+      th: Math.atan2(ty, tx),
+      left: BASE,
+      right: BASE,
+      corr: 0,
+      bright: TARGET,
+      mode: 'follow',
+      ctrlAcc: 0,
+      ePrev: null,
+      dFilt: 0,
+      dark: 0
+    };
+  }
+
+  function sensorPos(r) {
+    return { x: r.x + SENSOR_AHEAD * Math.cos(r.th), y: r.y + SENSOR_AHEAD * Math.sin(r.th) };
+  }
+
+  function stepRobot(r) {
+    r.ctrlAcc += STEP_DT;
+    if (r.ctrlAcc >= CTRL_DT) {
+      r.ctrlAcc -= CTRL_DT;
+      const s = sensorPos(r);
+      const b = brightness(s.x, s.y);
+      let e = TARGET - b;
+      r.bright = b;
+
+      if (r.mode === 'follow') {
+        r.dark = b < 10 ? r.dark + 1 : 0;
+        if (r.dark >= 2) {
+          // Solid black under the sensor: the wide intersection. Hold course.
+          r.mode = 'cross';
+          r.corr = 0;
+        } else {
+          const raw = r.ePrev === null ? 0 : (e - r.ePrev) / CTRL_DT;
+          r.dFilt += D_FILTER * (raw - r.dFilt);
+          r.corr = KP * e + KD * r.dFilt;
+        }
+      } else {
+        r.corr = 0;
+        if (b > 30) {
+          // Edge found again: resume PD control without a derivative kick.
+          r.mode = 'follow';
+          r.dark = 0;
+          r.dFilt = 0;
+          e = TARGET - b;
+        }
+      }
+      r.ePrev = e;
+      r.left = clampPower(BASE + r.corr);
+      r.right = clampPower(BASE - r.corr);
+    }
+
+    const vl = (r.left / 100) * VMAX;
+    const vr = (r.right / 100) * VMAX;
+    const v = (vl + vr) / 2;
+    r.x += v * Math.cos(r.th) * STEP_DT;
+    r.y += v * Math.sin(r.th) * STEP_DT;
+    r.th += ((vl - vr) / AXLE) * STEP_DT;
+  }
+  /* ---------- End of simulation core ---------- */
+
+  const ctx = canvas.getContext('2d');
+  const playBtn = document.getElementById('ev3-play');
+  const resetBtn = document.getElementById('ev3-reset');
+  const speedInput = document.getElementById('ev3-speed');
+  const speedOut = document.getElementById('ev3-speed-out');
+  const tm = {
+    bright: document.getElementById('tm-bright'),
+    brightBar: document.getElementById('tm-bright-bar'),
+    left: document.getElementById('tm-left'),
+    leftBar: document.getElementById('tm-left-bar'),
+    right: document.getElementById('tm-right'),
+    rightBar: document.getElementById('tm-right-bar'),
+    corr: document.getElementById('tm-corr'),
+    mode: document.getElementById('tm-mode')
+  };
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const trackPath = new Path2D();
+  for (let i = 0; i < N; i++) {
+    if (i === 0) trackPath.moveTo(PX[i], PY[i]); else trackPath.lineTo(PX[i], PY[i]);
+  }
+  trackPath.closePath();
+
+  let robot = createRobot();
+  let trail = [];
+  let playing = !reduceMotion;
+  let speed = 1;
+  let acc = 0;
+  let last = 0;
+  let lastTelemetry = 0;
+  let stepCount = 0;
+  let rafId = null;
+  let scale = 1;
+
+  function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    scale = canvas.width / W;
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawRobot(r, now) {
+    const s = sensorPos(r);
+
+    // Red light spot on the mat
+    const pulse = 0.85 + 0.15 * Math.sin(now / 180);
+    const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 18);
+    glow.addColorStop(0, 'rgba(255, 45, 45, ' + 0.75 * pulse + ')');
+    glow.addColorStop(0.45, 'rgba(255, 45, 45, ' + 0.3 * pulse + ')');
+    glow.addColorStop(1, 'rgba(255, 45, 45, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    ctx.rotate(r.th);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+    roundRect(-31, -21, 46, 46, 8);
+    ctx.fill();
+
+    // Wheels
+    ctx.fillStyle = '#1f2937';
+    roundRect(-12, -AXLE / 2 - 5, 24, 10, 3);
+    ctx.fill();
+    roundRect(-12, AXLE / 2 - 5, 24, 10, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#4b5563';
+    ctx.lineWidth = 1;
+    for (let k = -9; k <= 9; k += 4.5) {
+      ctx.beginPath();
+      ctx.moveTo(k, -AXLE / 2 - 5); ctx.lineTo(k, -AXLE / 2 + 5);
+      ctx.moveTo(k, AXLE / 2 - 5); ctx.lineTo(k, AXLE / 2 + 5);
+      ctx.stroke();
+    }
+
+    // Rear caster
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.arc(-26, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brick body
+    ctx.fillStyle = '#f1f5f9';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    roundRect(-32, -13, 44, 26, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Screen and buttons
+    ctx.fillStyle = '#1e293b';
+    roundRect(-25, -8, 16, 16, 2);
+    ctx.fill();
+    ctx.fillStyle = '#86efac';
+    ctx.fillRect(-23, -6, 12, 2);
+    ctx.fillStyle = '#cbd5e1';
+    roundRect(-4, -7, 10, 14, 3);
+    ctx.fill();
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.arc(1, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sensor arm and colour sensor
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(12, -2.5, SENSOR_AHEAD - 16, 5);
+    ctx.fillStyle = '#111827';
+    roundRect(SENSOR_AHEAD - 5, -5, 10, 10, 2);
+    ctx.fill();
+    ctx.shadowColor = 'rgba(255, 40, 40, 0.9)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ff3b3b';
+    ctx.beginPath();
+    ctx.arc(SENSOR_AHEAD, 0, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.restore();
+  }
+
+  function draw(now) {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    // Mat
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#f1f4f8';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 40; x < W; x += 40) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+    for (let y = 40; y < H; y += 40) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+    ctx.stroke();
+
+    // Track and intersection
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = LINE_HALF * 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke(trackPath);
+    ctx.fillStyle = '#111827';
+    roundRect(CX - PATCH, CY - PATCH, PATCH * 2, PATCH * 2, 4);
+    ctx.fill();
+
+    // Sensor trail
+    if (trail.length > 1) {
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(trail[0].x, trail[0].y);
+      for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i].x, trail[i].y);
+      ctx.stroke();
+    }
+
+    drawRobot(robot, now);
+  }
+
+  function updateTelemetry() {
+    const b = Math.round(robot.bright);
+    tm.bright.textContent = b;
+    tm.brightBar.style.width = b + '%';
+    tm.left.textContent = Math.round(robot.left) + '%';
+    tm.leftBar.style.width = Math.abs(robot.left) + '%';
+    tm.right.textContent = Math.round(robot.right) + '%';
+    tm.rightBar.style.width = Math.abs(robot.right) + '%';
+    tm.corr.textContent = (robot.corr > 0 ? '+' : '') + robot.corr.toFixed(1);
+    const crossing = robot.mode === 'cross';
+    tm.mode.textContent = crossing ? 'Intersection: holding course' : 'Following edge';
+    tm.mode.classList.toggle('is-cross', crossing);
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+
+    if (playing) {
+      acc += dt * speed;
+      let steps = 0;
+      while (acc >= STEP_DT && steps < 200) {
+        stepRobot(robot);
+        acc -= STEP_DT;
+        steps++;
+        if (++stepCount % 6 === 0) {
+          trail.push(sensorPos(robot));
+          if (trail.length > 260) trail.shift();
+        }
+      }
+    }
+
+    draw(now);
+    if (now - lastTelemetry > 100) {
+      updateTelemetry();
+      lastTelemetry = now;
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (rafId !== null) return;
+    last = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    playBtn.textContent = playing ? 'Pause' : 'Play';
+    playBtn.setAttribute('aria-pressed', String(playing));
+  }
+
+  playBtn.addEventListener('click', function () { setPlaying(!playing); });
+
+  resetBtn.addEventListener('click', function () {
+    robot = createRobot();
+    trail = [];
+    acc = 0;
+    updateTelemetry();
+    draw(performance.now());
+  });
+
+  speedInput.addEventListener('input', function () {
+    speed = Number(speedInput.value);
+    speedOut.textContent = (Number.isInteger(speed * 2) ? speed.toFixed(1) : speed.toFixed(2)) + '×';
+  });
+
+  window.addEventListener('resize', function () {
+    sizeCanvas();
+    draw(performance.now());
+  });
+
+  sizeCanvas();
+  setPlaying(playing);
+  updateTelemetry();
+  draw(performance.now());
+
+  // Run the animation loop only while the simulation is visible.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) start(); else stop();
+    }).observe(canvas);
+  } else {
+    start();
+  }
+})();

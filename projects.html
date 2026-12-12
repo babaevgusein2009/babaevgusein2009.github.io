@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SITE 1101 Team 48 projects at ADA University: hardware logic gates, an Hour of Code outreach session, and an autonomous LEGO MINDSTORMS EV3 line-following robot.">
+  <title>Projects | Huseyn Babayev</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ===== Navigation ===== -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a href="index.html" class="nav__brand">Huseyn Babayev</a>
+
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="nav__toggle-bar"></span>
+        <span class="nav__toggle-bar"></span>
+        <span class="nav__toggle-bar"></span>
+      </button>
+
+      <ul class="nav__menu" id="nav-menu">
+        <li><a href="index.html" class="nav__link">Home</a></li>
+        <li><a href="about.html" class="nav__link">About</a></li>
+        <li><a href="projects.html" class="nav__link">Projects</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ===== Page intro ===== -->
+    <section class="page-intro container">
+      <p class="hero__eyebrow">Projects · SITE 1101 · Team 48</p>
+      <h1 class="page-intro__title">Built by Team 48.</h1>
+      <p class="page-intro__text">
+        Three projects from SITE 1101 at ADA University: a hardware logic lab, a community
+        coding session, and an autonomous line-following robot. Each comes with a photo,
+        a video, and, where it helps, a demo you can try right here.
+      </p>
+      <nav class="project-jump" aria-label="Jump to a project">
+        <a href="#project-1"><span>01</span>Logic Gates</a>
+        <a href="#project-2"><span>02</span>Hour of Code</a>
+        <a href="#project-3"><span>03</span>Line-Following Robot</a>
+      </nav>
+    </section>
+
+    <!-- ===== Project 1 ===== -->
+    <article class="project container" id="project-1" aria-labelledby="project-1-title">
+      <header class="project__head reveal">
+        <span class="project__num">01</span>
+        <div>
+          <p class="project__kicker">Hardware lab · NOT gate lead</p>
+          <h2 class="project__title" id="project-1-title">Hardware Logic Gates</h2>
+        </div>
+      </header>
+
+      <div class="project__body">
+        <div class="project__text reveal">
+          <p>
+            A Team 48 hardware lab where we built the fundamental logic gates (AND, OR, and NOT)
+            from physical electronic components.
+          </p>
+          <div class="role">
+            <p class="role__label">My contribution</p>
+            <p>
+              I designed, wired, and tested the NOT gate (inverter): a <strong>0</strong> input gives
+              a <strong>1</strong> output with the LED on, and a <strong>1</strong> input gives a
+              <strong>0</strong> output with the LED off.
+            </p>
+          </div>
+          <ul class="chips">
+            <li>AND · OR · NOT</li>
+            <li>Inverter circuit</li>
+            <li>Wiring &amp; testing</li>
+          </ul>
+        </div>
+
+        <div class="project__media">
+          <figure class="media-card reveal">
+            <img src="images/project1.jpeg" alt="The four members of Team 48 standing together outside a campus building" width="1600" height="899" loading="lazy">
+            <figcaption>Team 48</figcaption>
+          </figure>
+          <div class="media-card media-card--video reveal">
+            <iframe src="https://www.youtube.com/embed/5c5RCa7e318" title="Team 48: Hardware Logic Gates (YouTube video)" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logic gate simulator -->
+      <section class="lab reveal" id="gate-lab" aria-labelledby="gate-lab-title">
+        <div class="lab__head">
+          <p class="lab__tag">Interactive</p>
+          <h3 class="lab__title" id="gate-lab-title">NOT, OR &amp; XOR Logic Gate Simulator</h3>
+          <p class="lab__text">Pick NOT, OR, or XOR, flip the inputs, and watch the output, the wires, and the truth table update.</p>
+        </div>
+
+        <div class="gate-tabs" role="tablist" aria-label="Logic gate">
+          <button type="button" class="gate-tab" role="tab" id="gate-tab-not" data-gate="not"
+                  aria-selected="true" aria-controls="gate-panel">
+            NOT <span class="gate-tab__meta">1 input</span>
+          </button>
+          <button type="button" class="gate-tab" role="tab" id="gate-tab-or" data-gate="or"
+                  aria-selected="false" aria-controls="gate-panel" tabindex="-1">
+            OR <span class="gate-tab__meta">2 inputs</span>
+          </button>
+          <button type="button" class="gate-tab" role="tab" id="gate-tab-xor" data-gate="xor"
+                  aria-selected="false" aria-controls="gate-panel" tabindex="-1">
+            XOR <span class="gate-tab__meta">2 inputs</span>
+          </button>
+        </div>
+
+        <p class="gate-note" id="gate-note" aria-live="polite">
+          I built the <strong>NOT gate</strong> in Team 48's hardware lab. <strong>XOR</strong> is added here to
+          compare single-input inversion with exclusive-OR logic.
+        </p>
+
+        <div class="gate-panel" id="gate-panel" role="tabpanel" aria-labelledby="gate-tab-not">
+          <div class="gate-main">
+            <div class="gate-inputs">
+              <label class="bit-toggle">
+                <input type="checkbox" id="gate-a" role="switch">
+                <span class="bit-toggle__name">Input A</span>
+                <span class="switch__track" aria-hidden="true"></span>
+                <span class="bit-toggle__value" id="gate-a-value" aria-hidden="true">0</span>
+              </label>
+              <label class="bit-toggle" id="gate-b-wrap">
+                <input type="checkbox" id="gate-b" role="switch">
+                <span class="bit-toggle__name">Input B <small id="gate-b-hint">Not used</small></span>
+                <span class="switch__track" aria-hidden="true"></span>
+                <span class="bit-toggle__value" id="gate-b-value" aria-hidden="true">—</span>
+              </label>
+              <div class="gate-output" id="gate-output" role="status" aria-live="polite">
+                <span class="gate-output__led" aria-hidden="true"></span>
+                <span class="gate-output__label">Output</span>
+                <strong class="gate-output__value">Y = <span id="gate-y">1</span></strong>
+              </div>
+            </div>
+
+            <div class="gate-diagram">
+              <!-- NOT: triangle + inversion bubble -->
+              <div class="gate-svg" data-diagram="not">
+                <svg viewBox="0 0 360 190" role="img" aria-labelledby="not-symbol-title">
+                  <title id="not-symbol-title">NOT gate symbol: a triangle with an inversion bubble, input A on the left and output Y on the right</title>
+                  <g class="sig" data-sig="a">
+                    <line class="gw-halo" x1="40" y1="95" x2="130" y2="95"/>
+                    <line class="gw" x1="40" y1="95" x2="130" y2="95"/>
+                    <circle class="gn-halo" cx="40" cy="95" r="15"/>
+                    <circle class="gn" cx="40" cy="95" r="7"/>
+                    <text class="gv" x="88" y="83" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="16" y="100" text-anchor="middle">A</text>
+
+                  <path class="gate-body" d="M130 53 L130 137 L212 95 Z"/>
+                  <circle class="gate-body" cx="220" cy="95" r="8"/>
+
+                  <g class="sig" data-sig="y">
+                    <line class="gw-halo" x1="228" y1="95" x2="318" y2="95"/>
+                    <line class="gw" x1="228" y1="95" x2="318" y2="95"/>
+                    <circle class="gn-halo" cx="318" cy="95" r="18"/>
+                    <circle class="gn gn--out" cx="318" cy="95" r="9"/>
+                    <text class="gv" x="272" y="83" text-anchor="middle">1</text>
+                  </g>
+                  <text class="gl" x="346" y="100" text-anchor="middle">Y</text>
+                  <text class="gate-name" x="160" y="168" text-anchor="middle">NOT</text>
+                </svg>
+              </div>
+
+              <!-- OR: curved back + pointed body -->
+              <div class="gate-svg" data-diagram="or" hidden>
+                <svg viewBox="0 0 360 190" role="img" aria-labelledby="or-symbol-title">
+                  <title id="or-symbol-title">OR gate symbol: a curved back and pointed body, inputs A and B on the left and output Y on the right</title>
+                  <g class="sig" data-sig="a">
+                    <line class="gw-halo" x1="40" y1="73" x2="134" y2="73"/>
+                    <line class="gw" x1="40" y1="73" x2="134" y2="73"/>
+                    <circle class="gn-halo" cx="40" cy="73" r="15"/>
+                    <circle class="gn" cx="40" cy="73" r="7"/>
+                    <text class="gv" x="88" y="62" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="16" y="78" text-anchor="middle">A</text>
+                  <g class="sig" data-sig="b">
+                    <line class="gw-halo" x1="40" y1="117" x2="134" y2="117"/>
+                    <line class="gw" x1="40" y1="117" x2="134" y2="117"/>
+                    <circle class="gn-halo" cx="40" cy="117" r="15"/>
+                    <circle class="gn" cx="40" cy="117" r="7"/>
+                    <text class="gv" x="88" y="106" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="16" y="122" text-anchor="middle">B</text>
+
+                  <path class="gate-body" d="M124 50 C174 50 219 65 244 95 C219 125 174 140 124 140 Q149 95 124 50 Z"/>
+
+                  <g class="sig" data-sig="y">
+                    <line class="gw-halo" x1="244" y1="95" x2="318" y2="95"/>
+                    <line class="gw" x1="244" y1="95" x2="318" y2="95"/>
+                    <circle class="gn-halo" cx="318" cy="95" r="18"/>
+                    <circle class="gn gn--out" cx="318" cy="95" r="9"/>
+                    <text class="gv" x="281" y="83" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="346" y="100" text-anchor="middle">Y</text>
+                  <text class="gate-name" x="184" y="168" text-anchor="middle">OR</text>
+                </svg>
+              </div>
+
+              <!-- XOR: extra input arc + OR body -->
+              <div class="gate-svg" data-diagram="xor" hidden>
+                <svg viewBox="0 0 360 190" role="img" aria-labelledby="xor-symbol-title">
+                  <title id="xor-symbol-title">XOR gate symbol: a curved double input arc and pointed body, inputs A and B on the left and output Y on the right</title>
+                  <g class="sig" data-sig="a">
+                    <line class="gw-halo" x1="40" y1="73" x2="116" y2="73"/>
+                    <line class="gw" x1="40" y1="73" x2="116" y2="73"/>
+                    <circle class="gn-halo" cx="40" cy="73" r="15"/>
+                    <circle class="gn" cx="40" cy="73" r="7"/>
+                    <text class="gv" x="84" y="62" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="16" y="78" text-anchor="middle">A</text>
+                  <g class="sig" data-sig="b">
+                    <line class="gw-halo" x1="40" y1="117" x2="116" y2="117"/>
+                    <line class="gw" x1="40" y1="117" x2="116" y2="117"/>
+                    <circle class="gn-halo" cx="40" cy="117" r="15"/>
+                    <circle class="gn" cx="40" cy="117" r="7"/>
+                    <text class="gv" x="84" y="106" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="16" y="122" text-anchor="middle">B</text>
+
+                  <path class="gate-arc" d="M110 50 Q135 95 110 140"/>
+                  <path class="gate-body" d="M124 50 C174 50 219 65 244 95 C219 125 174 140 124 140 Q149 95 124 50 Z"/>
+
+                  <g class="sig" data-sig="y">
+                    <line class="gw-halo" x1="244" y1="95" x2="318" y2="95"/>
+                    <line class="gw" x1="244" y1="95" x2="318" y2="95"/>
+                    <circle class="gn-halo" cx="318" cy="95" r="18"/>
+                    <circle class="gn gn--out" cx="318" cy="95" r="9"/>
+                    <text class="gv" x="281" y="83" text-anchor="middle">0</text>
+                  </g>
+                  <text class="gl" x="346" y="100" text-anchor="middle">Y</text>
+                  <text class="gate-name" x="175" y="168" text-anchor="middle">XOR</text>
+                </svg>
+              </div>
+
+              <p class="gate-rule">
+                <span class="gate-expr" id="gate-expr">Y = <span class="overline">A</span></span>
+                <span id="gate-rule">The output is the opposite of the input.</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="gate-truth">
+            <p class="gate-truth__title" id="gate-truth-title">Truth table · NOT</p>
+            <table class="truth" aria-labelledby="gate-truth-title">
+              <thead id="gate-truth-head"></thead>
+              <tbody id="gate-truth-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <!-- ===== Project 2 ===== -->
+    <article class="project container" id="project-2" aria-labelledby="project-2-title">
+      <header class="project__head reveal">
+        <span class="project__num">02</span>
+        <div>
+          <p class="project__kicker">Community outreach</p>
+          <h2 class="project__title" id="project-2-title">Hour of Code</h2>
+        </div>
+      </header>
+
+      <div class="project__body">
+        <div class="project__text reveal">
+          <p>
+            As part of Team 48, we organized and led an Hour of Code session that introduced
+            students to algorithmic thinking, loops, and basic programming logic through
+            hands-on, interactive exercises.
+          </p>
+          <ul class="chips">
+            <li>Algorithmic thinking</li>
+            <li>Loops</li>
+            <li>Programming logic</li>
+            <li>Teaching</li>
+          </ul>
+        </div>
+
+        <div class="project__media">
+          <figure class="media-card media-card--low reveal">
+            <img src="images/project2.jpeg" alt="Team 48 with a class of students holding their certificates of completion after the Hour of Code session" width="1600" height="1200" loading="lazy">
+            <figcaption>After the session</figcaption>
+          </figure>
+          <div class="media-card media-card--video reveal">
+            <iframe src="https://www.youtube.com/embed/-L8_PZzoUCA" title="Team 48: Hour of Code session (YouTube video)" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== Project 3 ===== -->
+    <article class="project container" id="project-3" aria-labelledby="project-3-title">
+      <header class="project__head reveal">
+        <span class="project__num">03</span>
+        <div>
+          <p class="project__kicker">Robotics · LEGO MINDSTORMS EV3</p>
+          <h2 class="project__title" id="project-3-title">Autonomous Line-Following Robot</h2>
+        </div>
+      </header>
+
+      <div class="project__body">
+        <div class="project__text reveal">
+          <p>
+            Team 48 programmed an autonomous LEGO MINDSTORMS EV3 robot in Microsoft MakeCode to
+            follow a black track. We calibrated the sensor on white and black surfaces and used a
+            proportional-derivative (PD) controller to adjust the left and right motor speeds on the
+            fly, so the robot handles wide black intersections smoothly.
+          </p>
+          <ul class="chips">
+            <li>LEGO MINDSTORMS EV3</li>
+            <li>Microsoft MakeCode</li>
+            <li>Sensor calibration</li>
+            <li>PD control</li>
+          </ul>
+        </div>
+
+        <div class="project__media">
+          <figure class="media-card reveal">
+            <img src="images/project3.jpeg" alt="Team 48 members together in the lab" width="1600" height="873" loading="lazy">
+            <figcaption>Team 48 in the lab</figcaption>
+          </figure>
+          <div class="media-card media-card--video reveal">
+            <iframe src="https://www.youtube.com/embed/U5otQ8nl5P4" title="Team 48: Autonomous line-following robot (YouTube video)" loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- EV3 simulation -->
+      <section class="lab reveal" id="ev3-lab" aria-labelledby="ev3-lab-title">
+        <div class="lab__head">
+          <p class="lab__tag">Simulation</p>
+          <h3 class="lab__title" id="ev3-lab-title">EV3 Line-Follower Simulation</h3>
+          <p class="lab__text">
+            A top-down model of PD line following. The red sensor tracks the right edge of the line,
+            aiming for a brightness of 50. When it reads solid black at the wide intersection, the robot
+            holds its course until it finds the edge again.
+          </p>
+        </div>
+
+        <div class="sim">
+          <div class="sim__stage">
+            <canvas class="sim__canvas" id="ev3-canvas" role="img"
+                    aria-label="Animated top-down view of a robot following a figure-eight black track with a wide intersection"></canvas>
+          </div>
+
+          <div class="telemetry" aria-label="Live telemetry">
+            <div class="tele">
+              <span class="tele__label">Sensor brightness</span>
+              <span class="tele__value" id="tm-bright">50</span>
+              <span class="tele__bar"><span id="tm-bright-bar"></span></span>
+            </div>
+            <div class="tele">
+              <span class="tele__label">Left motor</span>
+              <span class="tele__value" id="tm-left">42%</span>
+              <span class="tele__bar"><span id="tm-left-bar"></span></span>
+            </div>
+            <div class="tele">
+              <span class="tele__label">Right motor</span>
+              <span class="tele__value" id="tm-right">42%</span>
+              <span class="tele__bar"><span id="tm-right-bar"></span></span>
+            </div>
+            <div class="tele">
+              <span class="tele__label">PD correction</span>
+              <span class="tele__value" id="tm-corr">0.0</span>
+              <span class="tele__mode" id="tm-mode">Following edge</span>
+            </div>
+          </div>
+
+          <div class="sim__controls">
+            <button type="button" class="btn btn--primary" id="ev3-play" aria-pressed="true">Pause</button>
+            <button type="button" class="btn btn--ghost" id="ev3-reset">Restart</button>
+            <label class="speed">
+              <span>Speed</span>
+              <input type="range" id="ev3-speed" min="0.25" max="3" step="0.25" value="1">
+              <output id="ev3-speed-out" for="ev3-speed">1.0×</output>
+            </label>
+          </div>
+          <p class="lab__note">Simplified model, not the team's MakeCode program. Gains: K<sub>p</sub> = 0.6, K<sub>d</sub> = 0.012, base power 42%.</p>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <p class="footer__copy">&copy; <span id="year"></span> Huseyn Babayev</p>
+      <a href="https://github.com/babaevgusein2009/babaevgusein2009.github.io" class="footer__icon" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+        <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
